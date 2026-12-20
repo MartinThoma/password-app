@@ -17,7 +17,9 @@ installed as an app on phones and desktops.
 
   ![The settings page with a live preview of the password](docs/screenshot-settings.png)
 - **Strength at a glance**: exact entropy in bits, a rating from "Very weak" to "Very strong", and the
-  average time to guess the password at 100 billion guesses per second.
+  average time to guess the password at 100 billion guesses per second. A tap on "entropy" explains
+  it and shows how long a rig of 8 RTX 5090 cards would need for the current settings, for common
+  hash types from NTLM and MD5 to bcrypt and scrypt.
 - **Secure randomness**: `crypto.getRandomValues` with rejection sampling, so every character is
   equally likely.
 - **Copy** in one tap, and a reminder to keep the password in a password manager (an info box

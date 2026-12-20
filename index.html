@@ -52,7 +52,7 @@
         <div class="strength" id="strength" data-level="4">
           <div class="strength-head">
             <span class="strength-label" id="strength-label">Very strong</span>
-            <span class="strength-bits"><b id="entropy-bits">0</b> bits of entropy</span>
+            <span class="strength-bits"><b id="entropy-bits">0</b> bits of <button type="button" class="term" data-explain-entropy aria-haspopup="dialog">entropy</button></span>
           </div>
           <div class="meter" aria-hidden="true"><div class="meter-fill" id="meter-fill"></div></div>
           <p class="strength-detail" id="strength-detail"></p>
@@ -90,7 +90,7 @@
 
       <section class="card preview" aria-label="Preview">
         <div class="password small" id="preview-password" aria-label="Preview of a password with these settings"></div>
-        <p class="preview-strength"><b id="preview-label"></b> · <span id="preview-bits"></span> bits of entropy</p>
+        <p class="preview-strength"><b id="preview-label"></b> · <span id="preview-bits"></span> bits of <button type="button" class="term" data-explain-entropy aria-haspopup="dialog">entropy</button></p>
       </section>
 
       <section class="card settings" aria-labelledby="settings-heading">
@@ -144,6 +144,38 @@
         <p data-install-steps></p>
       </div>
       <p class="status-line" data-offline-status data-state="pending"><svg aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
+      <div class="row end"><button class="button" value="close">Close</button></div>
+    </form>
+  </dialog>
+  <dialog id="entropy-dialog" class="wide" aria-labelledby="entropy-title">
+    <form method="dialog">
+      <header>
+        <h2 id="entropy-title">Entropy</h2>
+        <button class="button ghost icon-only" value="close" title="Close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="label">Close</span></button>
+      </header>
+      <p>Entropy counts how many different passwords your settings can produce. <i>n</i> bits stand
+        for 2<sup><i>n</i></sup> equally likely passwords, so every extra bit doubles the work of
+        guessing. An attacker who knows your settings still has to try half of them on average.</p>
+      <p class="entropy-count" id="entropy-count"></p>
+      <p class="muted">This holds for random passwords like these. A password a person makes up is
+        far easier to guess than its length suggests, because attackers try likely words and patterns first.</p>
+
+      <h3>How long guessing takes</h3>
+      <p>A site doesn't store your password but a hash of it. Someone who steals the hashes can guess offline,
+        as fast as their hardware allows, and how fast depends on the hash. Average times for these settings on
+        <span id="rig-description"></span>:</p>
+      <p class="entropy-count" id="crack-same-time" hidden></p>
+      <div class="table-scroll">
+        <table class="crack-table">
+          <thead><tr><th scope="col">Hash</th><th scope="col">Guesses per second</th><th scope="col" id="crack-time-heading">Average time</th></tr></thead>
+          <tbody id="crack-rows"></tbody>
+        </table>
+      </div>
+      <p class="muted">Fast hashes (NTLM, MD5, SHA) cost almost nothing per guess. Password hashes
+        (bcrypt, scrypt, Argon2, PBKDF2) are slow on purpose. You can't see which one a site uses, so choose
+        a password that holds up against the fastest. A login page that limits attempts allows far fewer guesses.
+        The time on the main page assumes 100 billion guesses per second, about SHA-256 on four of these cards.</p>
+      <p class="muted">Speeds: hashcat 6.2.6 benchmarks on one RTX 5090 (February 2025), times the number of cards.</p>
       <div class="row end"><button class="button" value="close">Close</button></div>
     </form>
   </dialog>

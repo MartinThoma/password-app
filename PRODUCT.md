@@ -23,6 +23,10 @@ and push people towards keeping such passwords in a password manager.
   least once, and any characters to never use. Every change makes a new password at once.
 - Strength: the exact entropy in bits for the current settings, a label (Very weak to Very strong), a
   bar, and the average time to guess it at a stated attack speed (100 billion guesses per second).
+- "Entropy" (on the generator and in the settings preview) opens an explanation: what the bits mean,
+  how many passwords the current settings allow, and the average time to guess one offline on a
+  stated high-end cracking rig for common hash types (fast hashes such as NTLM, MD5 and SHA-256;
+  password hashes such as bcrypt, scrypt and PBKDF2 at stated cost settings).
 - Copy to the clipboard in one tap; "New password" makes another with the same settings.
 - A recommendation to keep passwords in a password manager, with plain reasons and examples.
 - Randomness only from `crypto.getRandomValues`, without modulo bias.

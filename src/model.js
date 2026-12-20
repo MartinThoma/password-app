@@ -22,6 +22,30 @@ export const DEFAULT_SYMBOLS = "!#$%&()*+,-./:;<=>?@[]^_{|}~";
  * with a rack of GPUs. */
 export const GUESSES_PER_SECOND = 1e11;
 
+/** Graphics cards in the cracking rig that HASH_SPEEDS assumes. */
+export const RIG_GPUS = 8;
+
+/**
+ * How fast a rig of RIG_GPUS RTX 5090 cards guesses passwords stored with common hashes, fastest
+ * first. Single-card speeds are from hashcat v6.2.6 benchmarks (`hashcat -b`, February 2025):
+ * https://gist.github.com/Chick3nman/09bac0775e6393468c2925c1e1363d5c
+ * The benchmark runs slow hashes at a low cost setting; their speed is scaled linearly to the
+ * named setting (bcrypt: cost 5 = 2^5 rounds in the benchmark; PBKDF2: 1000 iterations, which
+ * hashcat prints as 999, as it prints WPA2's 4096 as 4095).
+ */
+export const HASH_SPEEDS = [
+  { name: "NTLM", use: "Windows accounts", perGpu: 340.1e9 },
+  { name: "MD5", use: "old websites", perGpu: 220.6e9 },
+  { name: "SHA-1", use: "old websites", perGpu: 70.2451e9 },
+  { name: "SHA-256", use: "websites that don't use a password hash", perGpu: 28.3533e9 },
+  { name: "md5crypt", use: "old Linux systems and routers", perGpu: 87.3678e6 },
+  { name: "WPA2", use: "Wi-Fi passwords", perGpu: 3.4091e6 },
+  { name: "sha512crypt", use: "Linux user accounts", perGpu: 1.4798e6 },
+  { name: "PBKDF2-SHA256, 600,000 iterations", use: "password managers, websites", perGpu: (11.1572e6 * 1000) / 600_000 },
+  { name: "bcrypt, cost 10", use: "websites", perGpu: (304.8e3 * 2 ** 5) / 2 ** 10 },
+  { name: "scrypt, N = 16384", use: "websites, crypto wallets", perGpu: 7760 },
+].map(({ name, use, perGpu }) => ({ name, use, guessesPerSecond: perGpu * RIG_GPUS }));
+
 const TYPES = [
   { key: "lowercase", label: "lowercase letters", characters: "abcdefghijklmnopqrstuvwxyz" },
   { key: "uppercase", label: "uppercase letters", characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
@@ -202,6 +226,41 @@ export function estimateCrackTime(bits, guessesPerSecond = GUESSES_PER_SECOND) {
 }
 
 const AGE_OF_UNIVERSE_YEARS = 1.38e10;
+
+const LARGE_NUMBER_NAMES = [
+  [1e12, "trillion"],
+  [1e9, "billion"],
+  [1e6, "million"],
+];
+
+/** A guess rate in words with two or three significant digits ("2.7 trillion", "76,200"). */
+export function formatGuessRate(guessesPerSecond) {
+  for (const [scale, name] of LARGE_NUMBER_NAMES) {
+    if (guessesPerSecond >= scale) {
+      const value = guessesPerSecond / scale;
+      return `${Number(value.toPrecision(value >= 100 ? 3 : 2)).toLocaleString("en-US")} ${name}`;
+    }
+  }
+  return Number(guessesPerSecond.toPrecision(3)).toLocaleString("en-US");
+}
+
+const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/** The number of passwords that `bits` of entropy stand for, 2^bits, as plain text: exact up to a
+ * million, then in scientific notation ("6.8 × 10³⁸"). */
+export function formatPasswordCount(bits) {
+  const count = 2 ** bits;
+  if (count < 1e6) return Math.round(count).toLocaleString("en-US");
+  const log10 = bits * Math.log10(2);
+  let exponent = Math.floor(log10);
+  let mantissa = Number((10 ** (log10 - exponent)).toFixed(1));
+  if (mantissa >= 10) {
+    mantissa = 1;
+    exponent++;
+  }
+  const superscript = Array.from(String(exponent), (digit) => SUPERSCRIPT_DIGITS[digit]).join("");
+  return `${mantissa} × 10${superscript}`;
+}
 
 function formatYears(years) {
   if (years >= 1000 * AGE_OF_UNIVERSE_YEARS) return "far longer than the age of the universe";

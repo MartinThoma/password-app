@@ -83,6 +83,24 @@ try {
   await page.click("#regenerate");
   assert.notEqual(await getPassword(), first, "New password makes a different one");
 
+  logStep("feature: \"entropy\" opens an explanation with the time to crack each hash type");
+  await page.click(".strength-bits [data-explain-entropy]");
+  await page.waitForSelector("#entropy-dialog[open]");
+  assert.equal(await page.textContent("#entropy-count"), "Your settings: 129.7 bits, about 1.1 × 10³⁹ possible passwords.");
+  assert.equal(await page.locator("#crack-rows tr").count(), 10);
+  assert.equal(await page.textContent("#crack-same-time"), "Average time for every hash below: far longer than the age of the universe.");
+  assert.match(await page.textContent("#crack-rows tr:first-child"), /^NTLM.*2\.7 trillion$/);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => localStorage.setItem("password-generator", JSON.stringify({ length: 10 })));
+  await page.reload();
+  await page.click(".strength-bits [data-explain-entropy]");
+  assert.equal(await page.isVisible("#crack-same-time"), false, "different times are shown per hash");
+  assert.equal(await page.textContent("#crack-rows tr:first-child td:last-child"), "45 days");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.isVisible("#entropy-dialog"), false);
+  await page.evaluate(() => localStorage.removeItem("password-generator"));
+  await page.reload();
+
   logStep("feature: the password-manager advice is one line until it is opened");
   assert.equal(await page.isVisible("#advice .info-body"), false);
   await page.click("#advice summary");

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DEFAULT_SYMBOLS,
+  HASH_SPEEDS,
   LOOK_ALIKES,
   MAX_LENGTH,
   MIN_LENGTH,
@@ -11,6 +12,8 @@ import {
   describeSettings,
   describeStrength,
   estimateCrackTime,
+  formatGuessRate,
+  formatPasswordCount,
   generatePassword,
   getCharacterGroups,
   getCharacterKind,
@@ -173,6 +176,46 @@ for (const [id, bits, text] of [
 ]) {
   test(`a time to crack is said in plain words: ${id}`, () => {
     assert.equal(estimateCrackTime(bits), text);
+  });
+}
+
+for (const [id, rate, text] of [
+  ["trillions", 2.7208e12, "2.7 trillion"],
+  ["hundreds-of-billions", 562e9, "562 billion"],
+  ["millions", 11.8384e6, "12 million"],
+  ["below-a-million", 76_200, "76,200"],
+  ["rounded-below-a-million", 148_633.4, "149,000"],
+]) {
+  test(`a guess rate is said in words: ${id}`, () => {
+    assert.equal(formatGuessRate(rate), text);
+  });
+}
+
+for (const [id, bits, text] of [
+  ["one-password", 0, "1"],
+  ["exact-below-a-million", 10, "1,024"],
+  ["scientific", 129, "6.8 × 10³⁸"],
+  ["mantissa-rounds-up", Math.log2(9.99e20), "1 × 10²¹"],
+]) {
+  test(`the number of possible passwords is written out: ${id}`, () => {
+    assert.equal(formatPasswordCount(bits), text);
+  });
+}
+
+test("the hash table lists hashes from fastest to slowest", () => {
+  const rates = HASH_SPEEDS.map((hash) => hash.guessesPerSecond);
+  assert.deepEqual(rates, [...rates].sort((a, b) => b - a));
+  assert.ok(rates.every((rate) => rate > 0));
+});
+
+for (const [id, name, rate] of [
+  ["fast-hash", "MD5", 8 * 220.6e9],
+  ["bcrypt-scaled-to-cost-10", "bcrypt, cost 10", (8 * 304.8e3) / 32],
+  ["pbkdf2-scaled-to-600k", "PBKDF2-SHA256, 600,000 iterations", (8 * 11.1572e6 * 1000) / 600_000],
+]) {
+  test(`a hash's guess rate is for the cost setting it names: ${id}`, () => {
+    const hash = HASH_SPEEDS.find((entry) => entry.name === name);
+    assert.ok(Math.abs(hash.guessesPerSecond / rate - 1) < 1e-12, `${hash.guessesPerSecond} vs ${rate}`);
   });
 }
 

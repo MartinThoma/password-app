@@ -4,11 +4,15 @@
 import { startInstallButton } from "./install.js";
 import {
   GUESSES_PER_SECOND,
+  HASH_SPEEDS,
+  RIG_GPUS,
   calculateEntropy,
   createDefaultSettings,
   describeSettings,
   describeStrength,
   estimateCrackTime,
+  formatGuessRate,
+  formatPasswordCount,
   generatePassword,
   getCharacterKind,
   getCharacterPool,
@@ -78,6 +82,49 @@ function renderStrength() {
     ? `${settings.length} characters from a set of ${poolSize}. At ${rate}, guessing it would take ` +
       `${estimateCrackTime(bits)} on average. ${strength.advice}`
     : "";
+}
+
+/** Fills the entropy explanation for the current settings: the number of possible passwords, and
+ * the time to guess one for each hash in HASH_SPEEDS. When every hash takes the same time (with the
+ * defaults: "far longer than the age of the universe"), it is said once instead of in every row. */
+function renderEntropyDialog() {
+  const bits = calculateEntropy(settings);
+  $("entropy-count").textContent = getCharacterPool(settings).length
+    ? `Your settings: ${bits.toFixed(1)} bits, about ${formatPasswordCount(bits)} possible passwords.`
+    : "Your settings: no character type selected, so there is no password to guess.";
+  $("rig-description").textContent = `a rig of ${RIG_GPUS} RTX 5090 graphics cards`;
+  const times = HASH_SPEEDS.map(({ guessesPerSecond }) => estimateCrackTime(bits, guessesPerSecond));
+  const sameTime = new Set(times).size === 1;
+  $("crack-same-time").hidden = !sameTime;
+  $("crack-same-time").textContent = sameTime ? `Average time for every hash below: ${times[0]}.` : "";
+  $("crack-time-heading").hidden = sameTime;
+  $("crack-rows").replaceChildren(
+    ...HASH_SPEEDS.map(({ name, use, guessesPerSecond }, index) => {
+      const row = document.createElement("tr");
+      const hash = document.createElement("th");
+      hash.scope = "row";
+      const usage = document.createElement("small");
+      usage.textContent = use;
+      hash.append(name, usage);
+      const rate = document.createElement("td");
+      rate.textContent = formatGuessRate(guessesPerSecond);
+      row.append(hash, rate);
+      if (!sameTime) {
+        const time = document.createElement("td");
+        time.textContent = times[index];
+        row.append(time);
+      }
+      return row;
+    }),
+  );
+}
+
+function openEntropyDialog() {
+  renderEntropyDialog();
+  $("entropy-dialog").showModal();
+}
+for (const button of document.querySelectorAll("[data-explain-entropy]")) {
+  button.addEventListener("click", openEntropyDialog);
 }
 
 function regenerate() {

@@ -24,6 +24,15 @@ soon as they are downloaded (a reload then simply shows a fresh password).
 - Strength levels: < 40 bits very weak, < 60 weak, < 75 fair, < 100 strong, otherwise very strong.
   The time to guess assumes an offline attack at 10¹¹ guesses per second and half the space on
   average; the page states that assumption.
+- The entropy dialog shows the bits with one decimal (the page floors them), so they agree with the
+  number of passwords next to them. Its crack-time table (`HASH_SPEEDS` in `src/model.js`) uses
+  single-card hashcat v6.2.6 benchmarks of an RTX 5090 (February 2025,
+  https://gist.github.com/Chick3nman/09bac0775e6393468c2925c1e1363d5c) times 8 cards. The benchmark
+  runs slow hashes at a low cost, so their speed is scaled linearly to the cost the row names:
+  bcrypt from cost 5 to cost 10 (÷ 32), PBKDF2-SHA256 from 1000 (hashcat prints 999) to 600,000 iterations (the OWASP
+  recommendation). scrypt (N = 16384), sha512crypt (5000 rounds), md5crypt and WPA2 are at their
+  usual settings already. Argon2 has no benchmark there, so it has no row; the text names it among
+  the slow hashes. The times use the same `estimateCrackTime` as the page, so they agree with it.
 
 ## Visual design
 
@@ -36,6 +45,12 @@ soon as they are downloaded (a reload then simply shows a fresh password).
   hash, so Back from the generator never lands on the settings again. Escape does the same as
   Done, except while a dialog is open (Escape then closes the dialog). Switching views moves focus
   to the new view's heading.
+- "entropy" is a `<button class="term">` that looks like a word with a dotted accent underline,
+  inside running text, and opens a modal `<dialog>` (wider than the install dialog, for the table).
+  The table is filled from the current settings each time it opens; settings cannot change while it
+  is open. On a phone the hash's usage wraps under its name and the table fits without scrolling. When
+  every hash takes the same time (the defaults: longer than the age of the universe for all), the
+  time is said once above the table and the time column is left out, instead of ten identical cells.
 - The password-manager advice is a `<details>` info box (accent-tinted, no shadow, so it reads as a
   note rather than a feature): one line with an icon and chevron, the reasons and examples on click.
   Native `<details>` gives keyboard and screen-reader support without script.

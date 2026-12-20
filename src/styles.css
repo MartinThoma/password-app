@@ -208,6 +208,21 @@ body {
 a { color: var(--accent); font-weight: 600; }
 a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 [tabindex="-1"]:focus { outline: none; }
+/* A word that opens its explanation: looks like a link inside running text. */
+.term {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  -webkit-tap-highlight-color: transparent;
+}
+.term:hover { color: var(--accent); }
+.term:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- Settings view ---------- */
 
@@ -263,11 +278,21 @@ dialog {
   box-shadow: var(--shadow);
   padding: 1.25rem;
 }
+dialog.wide { width: min(36rem, calc(100vw - 2rem)); }
 dialog::backdrop { background: rgb(0 0 0 / 0.35); }
 dialog header { display: flex; align-items: center; justify-content: space-between; }
 dialog h2 { margin: 0; font-size: 1.4rem; line-height: 1.2; }
 dialog h3 { margin: 1.25rem 0 0.25rem; font-size: 1.05rem; }
 dialog p { margin: 0.5rem 0; font-size: 0.95rem; line-height: 1.45; }
+.entropy-count { font-weight: 600; }
+.table-scroll { overflow-x: auto; margin: 0.75rem 0; }
+.crack-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.35; }
+.crack-table th, .crack-table td { padding: 0.45rem 0.5rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.crack-table th:first-child, .crack-table td:first-child { padding-left: 0; }
+.crack-table thead th { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.crack-table tbody th { font-weight: 600; }
+.crack-table tbody th small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.crack-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
 .row.end { justify-content: flex-end; margin-top: 1rem; }
 

@@ -2,7 +2,7 @@
 self.ASSET_MANIFEST = {
   "name": "password-generator",
   "app": "0.1.0",
-  "version": "fe289e9345fe",
+  "version": "555d89192ff7",
   "urls": [
     "./",
     "./index.html",

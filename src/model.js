@@ -102,7 +102,9 @@ export function describeSettings(settings) {
   const rules = [];
   if (settings.requireEach && groups.length > 1) rules.push("each at least once");
   if (settings.avoidLookAlikes) rules.push("no look-alikes");
-  const excluded = new Set(Array.from(settings.exclude ?? "").filter((character) => !/\s/u.test(character))).size;
+  // Count only what the exclusion removes: characters the password could otherwise contain.
+  const available = new Set(getCharacterPool({ ...settings, exclude: "" }));
+  const excluded = new Set(Array.from(settings.exclude ?? "").filter((character) => available.has(character))).size;
   if (excluded) rules.push(`${excluded} character${excluded === 1 ? "" : "s"} excluded`);
   return `${settings.length} characters: ${types}${rules.length ? `, ${rules.join(", ")}` : ""}.`;
 }

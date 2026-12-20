@@ -211,6 +211,16 @@ for (const [id, change, text] of [
     "12 characters: lowercase and digits, each at least once, no look-alikes, 2 characters excluded.",
   ],
   ["nothing-selected", { lowercase: false, uppercase: false, digits: false, symbols: false }, "No characters selected."],
+  [
+    "exclusions-outside-the-pool-not-counted",
+    { exclude: "\"'`é" },
+    "20 characters: lowercase, uppercase, digits and symbols, each at least once.",
+  ],
+  [
+    "look-alikes-not-counted-twice",
+    { uppercase: false, symbols: false, avoidLookAlikes: true, exclude: "0lx" },
+    "20 characters: lowercase and digits, each at least once, no look-alikes, 1 character excluded.",
+  ],
 ]) {
   test(`the settings are summed up in one line: ${id}`, () => {
     assert.equal(describeSettings(createSettings(change)), text);

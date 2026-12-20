@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Nothing may be loaded from or sent to another server (PWA standards ARCH-03, HTML-03). -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Password Generator</title>
+  <meta name="description" content="Generate strong random passwords offline and see how strong they are.">
+  <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="src/styles.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-install" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 20h7M12 7v6m-2.5-2.5L12 13l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4 4 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-update" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1L4.5 15m0-3a7.5 7.5 0 0 1 13-5.1l2 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 4.5V9H15M4.5 19.5V15H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-vault" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon.svg" alt="" width="28" height="28"><h1 class="brand-name">Password Generator</h1></div>
+    <button type="button" class="button ghost" id="install" data-state="plain" title="Install Password Generator; version">
+      <svg aria-hidden="true"><use href="#i-install"/></svg><span class="label">Install</span>
+    </button>
+  </header>
+
+  <main class="app">
+    <!-- Two views of one page, switched by the URL hash (#settings), so the browser's Back works. -->
+    <div class="view" id="generator-view">
+      <section class="card result" aria-labelledby="password-heading">
+        <h2 id="password-heading" class="visually-hidden" tabindex="-1">Your new password</h2>
+        <div class="password" id="password" role="textbox" aria-readonly="true" aria-label="Generated password" tabindex="0"></div>
+        <p class="empty-note" id="empty-note" hidden>Select at least one character type in <a href="#settings">Settings</a> to get a password.</p>
+        <div class="actions">
+          <button type="button" class="button primary" id="copy"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+          <button type="button" class="button" id="regenerate"><svg aria-hidden="true"><use href="#i-update"/></svg><span>New password</span></button>
+          <a class="button icon-only" id="open-settings" href="#settings" title="Settings"><svg aria-hidden="true"><use href="#i-settings"/></svg><span class="label">Settings</span></a>
+        </div>
+
+        <div class="strength" id="strength" data-level="4">
+          <div class="strength-head">
+            <span class="strength-label" id="strength-label">Very strong</span>
+            <span class="strength-bits"><b id="entropy-bits">0</b> bits of entropy</span>
+          </div>
+          <div class="meter" aria-hidden="true"><div class="meter-fill" id="meter-fill"></div></div>
+          <p class="strength-detail" id="strength-detail"></p>
+        </div>
+        <p class="summary"><span id="settings-summary"></span> <a href="#settings">Change</a></p>
+      </section>
+
+      <details class="info" id="advice">
+        <summary>
+          <svg class="info-icon" aria-hidden="true"><use href="#i-vault"/></svg>
+          <span class="info-title">Keep it in a password manager</span>
+          <svg class="info-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </summary>
+        <div class="info-body">
+          <p>A strong password is one you can't remember, so don't try. A password manager stores every
+            password for you, fills it in on the right site only, and works across your devices.</p>
+          <ul>
+            <li>Use a different password for every account. One leaked site then exposes nothing else.</li>
+            <li>Save the password in the manager before you submit it on the site.</li>
+            <li>Turn on two-factor authentication where it is offered.</li>
+          </ul>
+          <p class="muted">Good options: the manager built into your phone or browser, Bitwarden, 1Password, KeePassXC or Proton Pass.</p>
+        </div>
+      </details>
+
+      <p class="privacy">Passwords are made on this device with your browser's secure random number generator.
+        They are never stored or sent anywhere. Only your settings are saved.</p>
+    </div>
+
+    <div class="view" id="settings-view" hidden>
+      <div class="settings-head">
+        <a class="button ghost" id="close-settings" href="#"><svg aria-hidden="true"><use href="#i-back"/></svg><span>Done</span></a>
+        <h2 id="settings-heading" tabindex="-1">Settings</h2>
+      </div>
+
+      <section class="card preview" aria-label="Preview">
+        <div class="password small" id="preview-password" aria-label="Preview of a password with these settings"></div>
+        <p class="preview-strength"><b id="preview-label"></b> · <span id="preview-bits"></span> bits of entropy</p>
+      </section>
+
+      <section class="card settings" aria-labelledby="settings-heading">
+        <div class="length">
+          <label for="length-range">Length</label>
+          <input type="range" id="length-range" min="4" max="64" step="1">
+          <input type="number" id="length-number" min="4" max="128" step="1" inputmode="numeric" aria-label="Length in characters">
+        </div>
+
+        <fieldset>
+          <legend>Characters</legend>
+          <label class="check"><input type="checkbox" id="lowercase"><span>Lowercase <code>a–z</code></span></label>
+          <label class="check"><input type="checkbox" id="uppercase"><span>Uppercase <code>A–Z</code></span></label>
+          <label class="check"><input type="checkbox" id="digits"><span>Digits <code>0–9</code></span></label>
+          <label class="check"><input type="checkbox" id="symbols"><span>Symbols</span></label>
+          <label class="text-field" for="symbol-set"><span>Symbols to use</span>
+            <input type="text" id="symbol-set" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Rules</legend>
+          <label class="check"><input type="checkbox" id="require-each"><span>Use every selected type at least once</span></label>
+          <label class="check"><input type="checkbox" id="avoid-look-alikes"><span>Avoid look-alikes <code>I l 1 | O 0 o</code></span></label>
+          <label class="text-field" for="exclude"><span>Never use these characters</span>
+            <input type="text" id="exclude" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. &lt;&gt;&amp;"></label>
+        </fieldset>
+        <div class="row"><button type="button" class="button small ghost" id="reset">Reset to defaults</button></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer"><span id="version">Version</span></footer>
+
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <form method="dialog">
+      <header>
+        <h2 id="install-title">Password Generator</h2>
+        <button class="button ghost icon-only" value="close" title="Close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="label">Close</span></button>
+      </header>
+      <h3>Version</h3>
+      <p>This is version <b data-version-current></b>.</p>
+      <p class="status-line" data-version-status data-state="checking"><svg aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
+      <div class="row">
+        <button type="button" class="button small primary" data-update-now hidden>Update now</button>
+        <button type="button" class="button small" data-check-again>Check again</button>
+      </div>
+      <div data-install-section>
+        <h3>Install</h3>
+        <p>Installed, Password Generator opens in its own window like any other app and works without an internet connection.</p>
+        <p><button type="button" class="button small primary" data-install-now hidden>Install now</button></p>
+        <p data-install-steps></p>
+      </div>
+      <p class="status-line" data-offline-status data-state="pending"><svg aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
+      <div class="row end"><button class="button" value="close">Close</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
